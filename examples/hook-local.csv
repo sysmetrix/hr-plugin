@@ -1,0 +1,7 @@
+﻿"mode","trial","input","exit_code","result"
+"log","1","synthetic_write_event","0","allow"
+"log","2","synthetic_write_event","0","allow"
+"log","3","synthetic_write_event","0","allow"
+"block","1","synthetic_write_event","2","deny"
+"block","2","synthetic_write_event","2","deny"
+"block","3","synthetic_write_event","2","deny"
