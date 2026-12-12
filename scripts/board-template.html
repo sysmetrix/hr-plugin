@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>__TITLE__</title>
+<style>
+:root{--bg:#0e0f11;--panel:#15171b;--panel2:#1b1e23;--line:#272b32;--text:#e9ebee;--muted:#9ba4ae;--high:#e5836c;--mid:#dcb560;--low:#6fa488;--accent:#78aaff;--field:#101215;--shadow:0 0 0 1px var(--line);--radius:10px}
+@media (prefers-color-scheme:light){:root{--bg:#f4f6f8;--panel:#fff;--panel2:#f0f3f6;--line:#dbe2e8;--text:#17222c;--muted:#566574;--high:#c4452b;--mid:#a67a14;--low:#2f7a55;--accent:#1d5fc9;--field:#fff}}
+*{box-sizing:border-box}
+html{scroll-padding-top:12px}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.55 system-ui,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;-webkit-text-size-adjust:100%}
+a{color:var(--accent)}
+.wrap{max-width:1360px;margin:auto;padding:clamp(14px,3vw,32px)}
+header.top{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-bottom:18px}
+h1{font-size:clamp(20px,3vw,28px);margin:0;letter-spacing:-.02em}
+.sub{color:var(--muted);font-size:13px}
+.badge{border:1px solid var(--mid);color:var(--mid);border-radius:6px;padding:1px 9px;font-size:12px;white-space:nowrap}
+.spacer{flex:1}
+.guide{font-size:13px}
+.filters{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:end;margin:4px 0 8px}
+.field{display:grid;gap:3px;font-size:12px;color:var(--muted)}
+select,input[type=search],input[type=text],input[type=date]{appearance:none;-webkit-appearance:none;font:inherit;font-size:13px;color:var(--text);background:var(--field);border:1px solid var(--line);border-radius:7px;min-height:34px;padding:5px 10px;max-width:100%}
+select{padding-right:28px;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 15px) 50%,calc(100% - 10px) 50%;background-size:5px 5px;background-repeat:no-repeat}
+input[type=date]{color-scheme:dark light}
+select:hover,input:hover{border-color:color-mix(in oklab,var(--accent) 45%,var(--line))}
+:is(button,select,input,summary,a,dialog):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button{font:inherit;font-size:13px;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:7px;min-height:34px;padding:5px 12px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+.count{color:var(--muted);font-size:12px;margin:2px 0 14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-bottom:26px}
+.kpi{padding:18px 20px;border-left:1px solid var(--line)}
+.kpi:first-child{border-left:0;padding-left:2px}
+.kpi dt{color:var(--muted);font-size:13px}
+.kpi dd{margin:4px 0 0;font-size:clamp(30px,4vw,40px);font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi dd.hi{color:var(--high)}
+section.block{margin:0 0 30px}
+.head{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;justify-content:space-between;margin-bottom:10px}
+h2{font-size:18px;margin:0}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;color:var(--muted);font-size:12px;margin:0 0 10px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:baseline}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:9px 10px;border-top:1px solid var(--line);vertical-align:middle}
+thead th{border-top:0;color:var(--muted);font-weight:500;font-size:12px;white-space:nowrap}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.org{min-width:860px}
+.org tr[aria-current=true]{background:color-mix(in oklab,var(--accent) 10%,transparent)}
+.linkbtn{background:none;border:0;padding:0;min-height:0;color:var(--accent);font-size:14px;text-align:left}
+.linkbtn:hover{text-decoration:underline}
+.hqname{display:block;color:var(--muted);font-size:12px}
+.stack{display:flex;height:9px;width:220px;border-radius:2px;overflow:hidden;background:var(--panel2)}
+.stack i{display:block;height:100%}
+.hi-c{color:var(--high)}.mid-c{color:var(--mid)}.low-c{color:var(--low)}
+.hi-b{background:var(--high)}.mid-b{background:var(--mid)}.low-b{background:var(--low)}
+.gauge{position:relative;display:inline-block;width:96px;height:4px;background:var(--panel2);border-radius:2px;margin-right:10px;vertical-align:middle}
+.gauge i{position:absolute;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:var(--text)}
+.matrix{min-width:560px;max-width:880px}
+.matrix td.cell{padding:0}
+.cellbtn{width:100%;min-height:46px;border:0;border-radius:0;background:transparent;font-variant-numeric:tabular-nums;font-size:15px;text-align:right;padding:5px 10px}
+.cellbtn:hover{background:var(--panel2)}
+.cellbtn[aria-pressed=true]{background:color-mix(in oklab,var(--accent) 18%,transparent);box-shadow:inset 0 0 0 1px var(--accent)}
+.rowlab{font-weight:600}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap}
+.list{min-width:1120px}
+.list td{vertical-align:top}
+.rk{color:var(--muted);width:42px}
+.who strong{display:block}
+.who small{display:block;color:var(--muted);font-size:12px}
+.band{display:inline-flex;gap:6px;align-items:center;white-space:nowrap}
+.band b{font-weight:600}
+.reasons{margin:0;padding-left:16px;color:var(--text);font-size:12.5px;max-width:420px}
+.reasons li{margin:0 0 2px}
+.reasons .b{color:var(--muted)}
+.track select,.track input{width:100%;min-width:92px}
+.track-owner{min-width:110px}
+.empty{padding:34px 10px;text-align:center;color:var(--muted)}
+.more{display:flex;justify-content:center;margin:14px 0 0;gap:10px;align-items:center;color:var(--muted)}
+details.method{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:4px 18px}
+details.method summary{cursor:pointer;padding:12px 0;font-weight:600}
+details.method table{min-width:520px}
+details.method p,details.method li{color:var(--muted)}
+dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:0;width:min(640px,calc(100vw - 24px));max-height:calc(100vh - 32px)}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+.dlg{padding:20px 22px 22px}
+.dlg h3{margin:0;font-size:20px}
+.dlg .x{float:right}
+.score{font-size:30px;font-weight:600;font-variant-numeric:tabular-nums}
+.contrib{display:flex;align-items:center;gap:8px}
+.contrib span.bar{display:inline-block;height:7px;border-radius:2px;background:var(--high);min-width:1px}
+.contrib span.bar.neg{background:var(--low)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:9px 16px;box-shadow:0 4px 18px rgba(0,0,0,.35);z-index:9;max-width:calc(100vw - 28px)}
+footer{color:var(--muted);font-size:12px;margin-top:26px;padding-top:14px;border-top:1px solid var(--line)}
+.sr{position:absolute;left:-9999px}
+@media (max-width:640px){.kpi{border-left:0;padding-left:2px;border-top:1px solid var(--line)}.kpi:first-child{border-top:0}}
+@media (prefers-reduced-motion:no-preference){.stack i{transition:width .25s ease}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <h1 id="title"></h1>
+  <span class="sub" id="meta"></span>
+  <span class="badge">가상 데이터</span>
+  <span class="spacer"></span>
+  <a class="guide" href="guide.html">설치 안내 · 검증 결과</a>
+</header>
+
+<form class="filters" id="filters" aria-label="필터" onsubmit="return false">
+  <label class="field">조직<select id="f-org"></select></label>
+  <label class="field">직원 검색<input type="search" id="f-q" placeholder="이름·사번·팀" autocomplete="off"></label>
+  <label class="field">퇴사위험 구간<select id="f-band"><option value="">전체</option><option>높음</option><option>주의</option><option>낮음</option></select></label>
+  <label class="field">유지 우선순위<select id="f-prio"><option value="">전체</option><option>미지정</option><option>높음</option><option>보통</option><option>낮음</option></select></label>
+  <label class="field">확인 상태<select id="f-status"><option value="">전체</option><option>미확인</option><option>확인 중</option><option>완료</option><option>보류</option></select></label>
+  <label class="field">직원 평가<select id="f-rating"><option value="">전체 평가</option><option value="4">4점 이상</option><option value="3">3점 이상 ~ 4점 미만</option><option value="low">3점 미만</option><option value="missing">평가 없음</option></select></label>
+  <button type="button" id="reset">필터 초기화</button>
+</form>
+<p class="count" id="count" role="status" aria-live="polite"></p>
+
+<dl class="kpis">
+  <div class="kpi"><dt>선택된 직원</dt><dd id="k-sel">0</dd></div>
+  <div class="kpi"><dt>퇴사위험 높음</dt><dd class="hi" id="k-high">0</dd></div>
+  <div class="kpi"><dt>유지 우선순위 높음 · HR 지정</dt><dd id="k-prio">0</dd></div>
+  <div class="kpi"><dt>미확인 / 확인 중</dt><dd id="k-open">0</dd></div>
+</dl>
+
+<section class="block" aria-labelledby="h-org">
+  <div class="head"><h2 id="h-org">조직별 퇴사위험 · 직원 평가</h2><span class="sub">현재 재직자 · 실제 퇴사자 집계 미연결 · 조직 이름을 누르면 해당 조직만 봅니다</span></div>
+  <p class="legend"><span><i class="dot hi-b"></i>위험 높음</span><span><i class="dot mid-b"></i>주의</span><span><i class="dot low-b"></i>낮음</span><span>막대: 조직 내 구성비 · 평가: 최근 평가 / 5점</span></p>
+  <div class="scroll"><table class="org" id="org"></table></div>
+</section>
+
+<section class="block" aria-labelledby="h-mx">
+  <div class="head"><h2 id="h-mx">직원 평가 × 퇴사위험</h2><span class="sub">칸을 누르면 해당 직원만 봅니다 (다시 누르면 해제)</span></div>
+  <div class="scroll"><table class="matrix" id="matrix"></table></div>
+</section>
+
+<section class="block" aria-labelledby="h-list">
+  <div class="head">
+    <h2 id="h-list">직원 목록 · 퇴사위험 순</h2>
+    <div class="toolbar"><button type="button" id="export">확인 기록 내보내기</button><button type="button" id="import">확인 기록 가져오기</button><input type="file" id="importfile" accept="application/json,.json" class="sr" tabindex="-1" aria-label="확인 기록 파일 선택"></div>
+  </div>
+  <p class="sub" style="margin:0 0 10px">유지 우선순위·담당자·확인 상태·다음 확인일은 이 브라우저에만 저장됩니다. 서버로 전송되지 않으며, 다른 곳에서 쓰려면 내보내기를 사용하세요.</p>
+  <div class="scroll"><table class="list" id="list"></table></div>
+  <div class="more" id="more"></div>
+</section>
+
+<details class="method">
+  <summary>점수 산정 방식과 한계</summary>
+  <p>점수는 직원마다 아래 항목을 전체 중앙값(비교 기준)과 견줘 가중치로 더한 뒤 0~1 사이로 바꾼 <strong>상대 순위 지표</strong>입니다. 퇴사 확률이 아니며, 구간은 점수 순위로 나눕니다(상위 10% 높음, 다음 10% 주의, 나머지 낮음).</p>
+  <div class="scroll"><table id="weights"></table></div>
+  <ul>
+    <li>값이 비어 있는 항목은 계산에서 빼고, 근거에도 쓰지 않습니다.</li>
+    <li>이 화면의 직원·수치는 모두 합성 값입니다. 실제 인사 판단, 평가, 불이익 결정에 쓰면 안 됩니다.</li>
+    <li>실제 퇴사자 자료와 연결해 검증한 모델이 아니므로, 비교 기준과 가중치는 설명용 설정입니다.</li>
+  </ul>
+</details>
+<footer>합성 자료 기반 교육용 예시 · 데이터와 보드는 <code>scripts/board.mjs</code>로 CSV에서 다시 만들 수 있습니다.</footer>
+</div>
+
+<dialog id="dlg" aria-labelledby="dlg-title"><div class="dlg" id="dlg-body"></div></dialog>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script id="data" type="application/json">__DATA__</script>
+<script>
+'use strict';
+const D = JSON.parse(document.getElementById('data').textContent);
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = (v, d = 1) => Number.isInteger(v) && d === 0 ? String(v) : v.toFixed(d);
+
+// 항목별 방향(d)과 가중치(w)는 설명용 설정이다. s는 비교 기준에서 얼마나 벗어나면 1점으로 볼지 정하는 폭이다.
+const F = [
+  {k:'tardy_6m', l:'지각 횟수(6개월)', u:'회', w:.55, s:2.5, d:1},
+  {k:'absent_6m', l:'결근(6개월)', u:'일', w:.40, s:1.2, d:1},
+  {k:'overtime_avg_h', l:'월평균 연장(h, 6개월)', u:'시간/월', w:.35, s:5, d:1},
+  {k:'last_raise_pct', l:'마지막 인상률(%)', u:'%', w:.45, s:1.8, d:-1},
+  {k:'recommend_0_10', l:'추천 의향(0~10)', u:'점/10', w:.55, s:2, d:-1},
+  {k:'comp_perception_1_5', l:'설문 보상 인식(1~5)', u:'점/5', w:.40, s:.9, d:-1},
+  {k:'self_minus_final', l:'자기평가−확정등급', u:'', w:.35, s:1, d:1},
+  {k:'tenure_years', l:'근속(짧을수록)', u:'년', w:.30, s:2, d:-1, tenure:true},
+  {k:'fixed_term', l:'기간제 계약', w:.50, bin:true}
+];
+const BIAS = -3.1, GAIN = .55; // 점수 = 1 / (1 + e^-(BIAS + GAIN × 항목 기여 합)). 값 범위를 0~0.5 안팎으로 눌러 읽기 쉽게 하는 설정이다.
+const median = a => { const v = a.filter(x => x != null).sort((x, y) => x - y); if (!v.length) return null; const m = v.length >> 1; return v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2; };
+const BASE = Object.fromEntries(F.filter(f => !f.bin).map(f => [f.k, median(D.rows.map(r => r[f.k]))]));
+const clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x));
+
+function contribution(r, f) {
+  const x = r[f.k];
+  if (x == null) return null;
+  if (f.bin) return {f, x, c: x ? f.w : 0};
+  const z = clamp(f.d * (x - BASE[f.k]) / f.s, -1, 3);
+  return {f, x, base: BASE[f.k], c: f.w * z};
+}
+function scoreRow(r) {
+  const parts = F.map(f => contribution(r, f)).filter(Boolean);
+  const sum = parts.reduce((a, p) => a + p.c, 0);
+  return {parts, score: 1 / (1 + Math.exp(-(BIAS + GAIN * sum)))};
+}
+const E = D.rows.map(r => ({...r, ...scoreRow(r), key: String(r.id), org: r.hq + ' / ' + r.team}));
+E.sort((a, b) => b.score - a.score || String(a.id).localeCompare(String(b.id)));
+const nBand = Math.ceil(E.length * 0.1);
+E.forEach((e, i) => { e.band = i < nBand ? '높음' : i < nBand * 2 ? '주의' : '낮음'; });
+const BCLS = {'높음': 'hi', '주의': 'mid', '낮음': 'low'};
+const ratingBucket = e => e.rating == null ? 'missing' : e.rating >= 4 ? '4' : e.rating >= 3 ? '3' : 'low';
+const RLAB = {'4': '4점 이상', '3': '3 ~ 4점 미만', 'low': '3점 미만', 'missing': '평가 없음'};
+
+// 확인 기록: 저장소를 못 쓰는 환경(사생활 보호 모드 등)에서도 화면은 동작해야 한다.
+const SKEY = 'hr-board:' + D.company + ':' + D.asOf;
+const OPT = {prio: ['미지정', '높음', '보통', '낮음'], status: ['미확인', '확인 중', '완료', '보류']};
+let T = {}, storageOk = true;
+try { T = JSON.parse(localStorage.getItem(SKEY) || '{}') || {}; } catch { storageOk = false; T = {}; }
+const rec = id => ({prio: '미지정', owner: '', status: '미확인', next: '', ...(T[id] || {})});
+function saveT() { try { localStorage.setItem(SKEY, JSON.stringify(T)); return true; } catch { storageOk = false; return false; } }
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => { t.hidden = true; }, 3200); }
+
+const S = {org: '', q: '', band: '', prio: '', status: '', rating: '', limit: 30};
+const orgs = [...new Set(E.map(e => e.org))].sort((a, b) => a.localeCompare(b, 'ko'));
+$('f-org').innerHTML = '<option value="">전체 조직</option>' + orgs.map(o => `<option>${esc(o)}</option>`).join('');
+$('title').textContent = D.company + ' · HR 리스크 대시보드';
+$('meta').textContent = '기준일 ' + D.asOf + ' · 퇴사위험 · 자발적 퇴사 / 90일';
+
+function match(e, skip) {
+  if (skip !== 'org' && S.org && e.org !== S.org) return false;
+  if (S.q) { const q = S.q.toLowerCase(); if (!(e.name + ' ' + e.id + ' ' + e.org).toLowerCase().includes(q)) return false; }
+  if (S.band && e.band !== S.band) return false;
+  const r = rec(e.key);
+  if (S.prio && r.prio !== S.prio) return false;
+  if (S.status && r.status !== S.status) return false;
+  if (S.rating && ratingBucket(e) !== S.rating) return false;
+  return true;
+}
+
+function renderKPI(sel) {
+  $('k-sel').textContent = sel.length;
+  $('k-high').textContent = sel.filter(e => e.band === '높음').length;
+  $('k-prio').textContent = sel.filter(e => rec(e.key).prio === '높음').length;
+  $('k-open').textContent = sel.filter(e => ['미확인', '확인 중'].includes(rec(e.key).status)).length;
+  $('count').textContent = `선택 ${sel.length}명 / 전체 ${E.length}명`;
+}
+
+function renderOrg() {
+  const base = E.filter(e => match(e, 'org'));
+  const rows = orgs.map(o => {
+    const g = base.filter(e => e.org === o);
+    const hi = g.filter(e => e.band === '높음').length, md = g.filter(e => e.band === '주의').length, lo = g.length - hi - md;
+    const rated = g.filter(e => e.rating != null), top = rated.filter(e => e.rating >= 4);
+    return {o, n: g.length, hi, md, lo, avg: rated.length ? rated.reduce((a, e) => a + e.rating, 0) / rated.length : null, nr: rated.length, top: top.length, topHi: top.filter(e => e.band === '높음').length};
+  }).filter(r => r.n).sort((a, b) => b.hi / b.n - a.hi / a.n || b.n - a.n);
+  $('org').innerHTML = '<thead><tr><th scope="col">조직</th><th scope="col" class="n">재직</th><th scope="col">퇴사위험 구성</th><th scope="col" class="n">높음 / 조직 인원</th><th scope="col">최근 평가 평균</th><th scope="col" class="n">평가 관측</th><th scope="col" class="n">4점 이상 중 위험 높음</th></tr></thead><tbody>' +
+    (rows.map(r => { const [hq, team] = r.o.split(' / ');
+      return `<tr${S.org === r.o ? ' aria-current="true"' : ''}><th scope="row"><button type="button" class="linkbtn" data-org="${esc(r.o)}" aria-pressed="${S.org === r.o}">${esc(team)}</button><span class="hqname">${esc(hq)}</span></th><td class="n">${r.n}명</td>
+      <td><div class="stack" role="img" aria-label="높음 ${r.hi}명, 주의 ${r.md}명, 낮음 ${r.lo}명"><i class="hi-b" style="width:${r.hi / r.n * 100}%"></i><i class="mid-b" style="width:${r.md / r.n * 100}%"></i><i class="low-b" style="width:${r.lo / r.n * 100}%"></i></div></td>
+      <td class="n"><span class="hi-c">${r.hi}명</span> / ${r.n}명 · ${(r.hi / r.n * 100).toFixed(1)}%</td>
+      <td>${r.avg == null ? '–' : `<span class="gauge" aria-hidden="true"><i style="left:${(r.avg - 1) / 4 * 100}%"></i></span>${r.avg.toFixed(1)}`}</td>
+      <td class="n">${r.nr} / ${r.n}명</td><td class="n">${r.topHi} / ${r.top}명</td></tr>`; }).join('') || '<tr><td colspan="7" class="empty">조건에 맞는 조직이 없습니다.</td></tr>') + '</tbody>';
+}
+
+function renderMatrix() {
+  const base = E.filter(e => match(e, 'org'));
+  const cols = ['4', '3', 'low', 'missing'];
+  $('matrix').innerHTML = '<thead><tr><th scope="col">퇴사위험 / 최근 평가</th>' + cols.map(c => `<th scope="col" class="n">${RLAB[c]}</th>`).join('') + '<th scope="col" class="n">합계</th></tr></thead><tbody>' +
+    ['높음', '주의', '낮음'].map(b => { const g = base.filter(e => e.band === b);
+      return `<tr><th scope="row" class="rowlab ${BCLS[b]}-c">${b}</th>` + cols.map(c => { const n = g.filter(e => ratingBucket(e) === c).length, on = S.band === b && S.rating === c;
+        return `<td class="cell"><button type="button" class="cellbtn" data-band="${b}" data-rating="${c}" aria-pressed="${on}" aria-label="위험 ${b}, 평가 ${RLAB[c]} ${n}명">${n}<small class="sub"> 명</small></button></td>`; }).join('') + `<td class="n">${g.length}명</td></tr>`; }).join('') + '</tbody>';
+}
+
+function reasonsOf(e) {
+  return e.parts.filter(p => p.c > 0.12).sort((a, b) => b.c - a.c).slice(0, 3).map(p => {
+    if (p.f.bin) return `${esc(p.f.l)}: 해당`;
+    return `${esc(p.f.l)} ${fmt(p.x)}${esc(p.f.u)} <span class="b">(비교 기준 ${fmt(p.base)}${esc(p.f.u)})</span>`;
+  });
+}
+
+function renderList(sel) {
+  const shown = sel.slice(0, S.limit);
+  $('list').innerHTML = '<thead><tr><th scope="col">순위</th><th scope="col">직원 / 조직</th><th scope="col">퇴사위험 · 점수</th><th scope="col" class="n">최근 평가 / 5</th><th scope="col">주요 근거 · 실제 값</th><th scope="col">유지 우선순위</th><th scope="col">담당자</th><th scope="col">확인 상태</th><th scope="col">다음 확인일</th></tr></thead><tbody>' +
+    (shown.map((e, i) => { const r = rec(e.key), rs = reasonsOf(e), id = esc(e.key);
+      return `<tr data-id="${id}"><td class="rk n">${i + 1}</td>
+      <td class="who"><button type="button" class="linkbtn" data-detail="${id}">${esc(e.name)}</button><small>${id} · ${esc(e.org)} L${e.level} · 근속 ${fmt(e.tenure_years)}년</small></td>
+      <td><span class="band ${BCLS[e.band]}-c"><b>${e.band}</b><span class="sub">${e.score.toFixed(3)}</span></span></td>
+      <td class="n">${e.rating == null ? '–' : fmt(e.rating)}</td>
+      <td>${rs.length ? '<ul class="reasons">' + rs.map(x => `<li>${x}</li>`).join('') + '</ul>' : '<span class="sub">기준을 넘는 항목 없음</span>'}</td>
+      <td class="track"><select data-f="prio" aria-label="유지 우선순위 ${id}">${OPT.prio.map(o => `<option${o === r.prio ? ' selected' : ''}>${o}</option>`).join('')}</select></td>
+      <td class="track track-owner"><input type="text" data-f="owner" maxlength="30" value="${esc(r.owner)}" aria-label="담당자 ${id}"></td>
+      <td class="track"><select data-f="status" aria-label="확인 상태 ${id}">${OPT.status.map(o => `<option${o === r.status ? ' selected' : ''}>${o}</option>`).join('')}</select></td>
+      <td class="track"><input type="date" data-f="next" value="${esc(r.next)}" aria-label="다음 확인일 ${id}"></td></tr>`; }).join('') ||
+      '<tr><td colspan="9" class="empty">조건에 맞는 직원이 없습니다. 필터를 초기화해 보세요.</td></tr>') + '</tbody>';
+  $('more').innerHTML = sel.length > shown.length ? `<span>${shown.length} / ${sel.length}명 표시</span><button type="button" id="more-btn">더 보기</button>` : (sel.length ? `<span>${sel.length}명 모두 표시</span>` : '');
+}
+
+function render() {
+  const sel = E.filter(e => match(e));
+  renderKPI(sel); renderOrg(); renderMatrix(); renderList(sel);
+}
+
+function detail(id) {
+  const e = E.find(x => x.key === id); if (!e) return;
+  const r = rec(id), max = Math.max(...e.parts.map(p => Math.abs(p.c)), .01);
+  $('dlg-body').innerHTML = `<button type="button" class="x" id="dlg-close" aria-label="닫기">닫기</button>
+  <h3 id="dlg-title">${esc(e.name)} <small class="sub">${esc(e.key)}</small></h3>
+  <p class="sub">${esc(e.org)} · L${e.level} · 근속 ${fmt(e.tenure_years)}년${e.leader ? ' · 보직자' : ''}${e.rating == null ? ' · 최근 평가 없음' : ' · 최근 평가 ' + fmt(e.rating)}</p>
+  <p><span class="score ${BCLS[e.band]}-c">${e.score.toFixed(3)}</span> <span class="band ${BCLS[e.band]}-c"><b>${e.band}</b></span> <span class="sub">전체 ${E.length}명 중 ${E.indexOf(e) + 1}위 (상대 순위 지표)</span></p>
+  <div class="scroll"><table><thead><tr><th scope="col">항목</th><th scope="col" class="n">실제 값</th><th scope="col" class="n">비교 기준</th><th scope="col">점수 기여</th></tr></thead><tbody>` +
+  e.parts.map(p => `<tr><th scope="row" style="font-weight:400">${esc(p.f.l)}</th><td class="n">${p.f.bin ? (p.x ? '해당' : '아님') : fmt(p.x) + esc(p.f.u)}</td><td class="n">${p.f.bin ? '–' : fmt(p.base) + esc(p.f.u)}</td><td><span class="contrib"><span class="bar${p.c < 0 ? ' neg' : ''}" style="width:${Math.abs(p.c) / max * 90}px"></span>${p.c > 0 ? '+' : ''}${p.c.toFixed(2)}</span></td></tr>`).join('') +
+  `</tbody></table></div>
+  <p class="sub">현재 확인 기록: 유지 우선순위 ${esc(r.prio)} · 담당자 ${esc(r.owner || '없음')} · ${esc(r.status)} · 다음 확인일 ${esc(r.next || '없음')}</p>
+  <p class="sub">이 점수는 합성 데이터와 설명용 가중치로 만든 순위입니다. 직원 개인에 대한 판단이나 조치의 근거로 쓰지 마세요.</p>`;
+  const d = $('dlg'); d.returnFocus = document.activeElement; d.showModal(); $('dlg-close').focus();
+}
+
+// 이벤트
+let qTimer;
+$('f-q').addEventListener('input', ev => { clearTimeout(qTimer); qTimer = setTimeout(() => { S.q = ev.target.value.trim(); S.limit = 30; render(); }, 120); });
+for (const [id, key] of [['f-org', 'org'], ['f-band', 'band'], ['f-prio', 'prio'], ['f-status', 'status'], ['f-rating', 'rating']])
+  $(id).addEventListener('change', ev => { S[key] = ev.target.value; S.limit = 30; render(); });
+function syncControls() { $('f-org').value = S.org; $('f-q').value = S.q; $('f-band').value = S.band; $('f-prio').value = S.prio; $('f-status').value = S.status; $('f-rating').value = S.rating; }
+$('reset').addEventListener('click', () => { Object.assign(S, {org: '', q: '', band: '', prio: '', status: '', rating: '', limit: 30}); syncControls(); render(); });
+document.addEventListener('click', ev => {
+  const t = ev.target.closest('button'); if (!t) return;
+  if (t.dataset.org) { S.org = S.org === t.dataset.org ? '' : t.dataset.org; S.limit = 30; syncControls(); render(); }
+  else if (t.dataset.band) { const on = S.band === t.dataset.band && S.rating === t.dataset.rating; S.band = on ? '' : t.dataset.band; S.rating = on ? '' : t.dataset.rating; S.limit = 30; syncControls(); render(); }
+  else if (t.dataset.detail) detail(t.dataset.detail);
+  else if (t.id === 'more-btn') { S.limit += 40; render(); }
+  else if (t.id === 'dlg-close') $('dlg').close();
+});
+$('dlg').addEventListener('close', () => { const d = $('dlg'); if (d.returnFocus && document.contains(d.returnFocus)) d.returnFocus.focus(); });
+$('dlg').addEventListener('click', ev => { if (ev.target === $('dlg')) $('dlg').close(); });
+$('list').addEventListener('change', ev => {
+  const el = ev.target, tr = el.closest('tr[data-id]'); if (!tr || !el.dataset.f) return;
+  const id = tr.dataset.id, f = el.dataset.f, v = el.value.trim();
+  if ((f === 'prio' || f === 'status') && !OPT[f].includes(v)) return;
+  if (f === 'next' && v && !/^\d{4}-\d{2}-\d{2}$/.test(v)) return;
+  T[id] = {...rec(id), [f]: v};
+  const ok = saveT();
+  const sel = E.filter(e => match(e)); renderKPI(sel);
+  if (!ok) toast('이 브라우저는 저장을 막고 있어 화면에만 반영됩니다. 내보내기로 보관하세요.');
+});
+$('export').addEventListener('click', () => {
+  const records = Object.fromEntries(Object.entries(T).filter(([id]) => E.some(e => e.key === id)));
+  const blob = new Blob([JSON.stringify({version: 1, company: D.company, asOf: D.asOf, records}, null, 2)], {type: 'application/json'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `hr-board-records-${D.asOf}.json`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  toast(`확인 기록 ${Object.keys(records).length}건을 내보냈습니다.`);
+});
+$('import').addEventListener('click', () => $('importfile').click());
+$('importfile').addEventListener('change', async ev => {
+  const file = ev.target.files[0]; ev.target.value = ''; if (!file) return;
+  try {
+    const j = JSON.parse(await file.text());
+    if (j.version !== 1 || typeof j.records !== 'object' || !j.records) throw Error('형식');
+    let n = 0, skipped = 0;
+    for (const [id, v] of Object.entries(j.records)) {
+      if (!E.some(e => e.key === id) || !v || typeof v !== 'object') { skipped++; continue; }
+      const o = {prio: OPT.prio.includes(v.prio) ? v.prio : '미지정', owner: typeof v.owner === 'string' ? v.owner.slice(0, 30) : '', status: OPT.status.includes(v.status) ? v.status : '미확인', next: /^\d{4}-\d{2}-\d{2}$/.test(v.next || '') ? v.next : ''};
+      T[id] = o; n++;
+    }
+    saveT(); render();
+    toast(`확인 기록 ${n}건을 가져왔습니다.` + (skipped ? ` 맞지 않는 ${skipped}건은 건너뛰었습니다.` : ''));
+  } catch { toast('가져오지 못했습니다. 이 보드에서 내보낸 JSON 파일인지 확인하세요.'); }
+});
+
+$('weights').innerHTML = '<thead><tr><th scope="col">항목</th><th scope="col">위험 방향</th><th scope="col" class="n">가중치</th><th scope="col" class="n">비교 기준(중앙값)</th></tr></thead><tbody>' +
+  F.map(f => `<tr><th scope="row" style="font-weight:400">${esc(f.l)}</th><td>${f.bin ? '해당하면 가산' : f.d > 0 ? '높을수록' : '낮을수록'}</td><td class="n">${f.w.toFixed(2)}</td><td class="n">${f.bin ? '–' : fmt(BASE[f.k]) + esc(f.u)}</td></tr>`).join('') + '</tbody>';
+render();
+</script>
+</body>
+</html>

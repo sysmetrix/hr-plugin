@@ -1,4 +1,4 @@
-# HR 인사이트 플러그인 0.2.0
+# HR 인사이트 플러그인 0.3.0
 
 AI 챌린저스 1기 프롬프트 엔지니어링 2·3주차 교육용 실습입니다. 합성 데이터만 사용합니다. 실제 직원 데이터, 개인 식별정보, 검증된 퇴사 확률 또는 인사 결정과 관계없습니다.
 
@@ -7,7 +7,7 @@ AI 챌린저스 1기 프롬프트 엔지니어링 2·3주차 교육용 실습입
 Node.js와 Claude Code가 있는 상태에서 플러그인 폴더를 기준으로 실행합니다.
 
 ```powershell
-node scripts/demo.mjs test
+node scripts/demo.mjs test`nnode scripts/board.mjs test`nnode scripts/board.mjs build fixtures/synthetic-employees.csv my-board.html 2026-04-30
 node scripts/demo.mjs risk fixtures/synthetic-t2.csv
 node scripts/demo.mjs dashboard examples/grades.csv my-dashboard.html 2026-11
 claude --plugin-dir .
@@ -30,5 +30,5 @@ Claude Code에서 `/hr-plugin:hr-risk`, `/hr-plugin:make-dashboard`, `/hr-plugin
 
 ## 공개 페이지
 
-- 설치 안내와 검증 결과: https://sysmetrix.github.io/hr-plugin/
-- 대시보드 예시: https://sysmetrix.github.io/hr-plugin/dashboard.html
+- 직원 단위 대시보드(합성 186명): https://sysmetrix.github.io/hr-plugin/`n- 설치 안내와 검증 결과: https://sysmetrix.github.io/hr-plugin/guide.html
+- 등급 집계 예시: https://sysmetrix.github.io/hr-plugin/dashboard.html

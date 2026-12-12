@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HR 플러그인 0.3.0 | 설치 안내와 검증 결과</title>
+<style>
+:root{color-scheme:dark light;--ink:#e9ebee;--muted:#9ba4ae;--line:#272b32;--bg:#0e0f11;--panel:#15171b;--accent:#78aaff;--warn:#dcb560;--note:#1d1a12}
+@media (prefers-color-scheme:light){:root{--ink:#17222c;--muted:#566574;--line:#dbe2e8;--bg:#f4f6f8;--panel:#fff;--accent:#1d5fc9;--warn:#8a4b00;--note:#fff8ee}}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,"Malgun Gothic",sans-serif;color:var(--ink);background:var(--bg);line-height:1.7}
+main{max-width:860px;margin:auto;padding:clamp(18px,5vw,56px)}
+h1{font-size:clamp(26px,5vw,40px);margin:.3rem 0;letter-spacing:-.02em}
+h2{font-size:22px;margin:0 0 12px}
+p{color:var(--muted);margin:.4rem 0}
+section{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;margin:18px 0}
+nav{display:flex;flex-wrap:wrap;gap:8px 16px;margin:14px 0}
+a{color:var(--accent)}
+code,pre{font-family:ui-monospace,Consolas,monospace;font-size:14px}
+pre{background:#101d27;color:#e8f1f5;padding:14px;border-radius:10px;overflow:auto;margin:10px 0;position:relative}
+button{font:inherit;font-size:13px;color:var(--ink);border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:4px 12px;min-height:32px;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid #7fb7bd;outline-offset:2px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:520px}
+caption{text-align:left;font-weight:700;margin-bottom:8px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.note{border-left:4px solid var(--warn);padding:2px 14px;color:var(--ink);background:var(--note)}
+small{color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+<header>
+<small>AI 챌린저스 1기 · 프롬프트 엔지니어링 2·3주차 실습</small>
+<h1>HR 플러그인 0.3.0</h1>
+<p>합성 인사 데이터로 위험 등급을 만들고, 대시보드를 그리고, 분석자·작성자·독립 검토자 세 역할이 월간 보고 초안을 만드는 Claude Code 플러그인입니다. 교육용이며 실제 직원 자료나 인사 판단에는 쓰지 않습니다.</p>
+<nav aria-label="바로가기">
+<a href="#install">설치</a><a href="#use">사용법</a><a href="#board">직원 단위 보드</a><a href="#ab">A/B 결과</a><a href="#hook">훅 검증</a><a href="#limits">한계</a>
+<a href="./">직원 단위 대시보드</a><a href="dashboard.html">등급 집계 예시</a><a href="https://github.com/sysmetrix/hr-plugin">GitHub 저장소</a>
+</nav>
+</header>
+
+<section id="install">
+<h2>설치</h2>
+<p>Claude Code에서 아래 두 줄을 차례로 입력합니다. 설치 시험에서 확인한 버전은 0.3.0입니다.</p>
+<pre id="cmd">/plugin marketplace add sysmetrix/hr-plugin
+/plugin install hr-plugin@hr-plugin-market</pre>
+<button type="button" id="copy">명령 복사</button> <small id="copied" role="status"></small>
+<p>월간 보고의 숫자 검증과 CSV 변환에는 Node.js가 필요합니다.</p>
+</section>
+
+<section id="use">
+<h2>사용법</h2>
+<div class="table-wrap"><table>
+<caption>제공하는 스킬</caption>
+<thead><tr><th scope="col">호출</th><th scope="col">하는 일</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>/hr-plugin:hr-risk</code></th><td>초과근무와 만족도 열을 상·중·하로 바꾸고, 값이 없거나 범위를 벗어나면 빈 등급으로 남깁니다.</td></tr>
+<tr><th scope="row"><code>/hr-plugin:make-dashboard</code></th><td>등급 CSV를 오프라인 HTML 대시보드로 만듭니다. 빈 등급은 미분류로 전체에 포함합니다.</td></tr>
+<tr><th scope="row"><code>/hr-plugin:monthly-report</code></th><td>분석자, 작성자, 독립 검토자에게 위임해 초안을 만듭니다. 검토 4/4가 아니면 확정하지 않습니다.</td></tr>
+</tbody></table></div>
+<p>월간 보고 호출 예: <code>/hr-plugin:monthly-report examples/grades.csv, 2026-11, 합성 교육 데이터</code></p>
+<p>명령줄 도구: <code>node scripts/demo.mjs test</code>는 규칙을 점검하고, <code>aggregate</code>는 기준 집계를 출력합니다. CSV는 UTF-8이며 마지막 줄바꿈이 필요합니다.</p>
+</section>
+
+<section id="board">
+<h2>직원 단위 HR 리스크 보드</h2>
+<p><a href="./">공개 보드</a>는 합성 직원 186명으로 만든 예시입니다. 조직·구간·평가 필터, 조직별 위험 구성, 평가×위험 매트릭스, 직원별 근거와 점수 기여, 유지 우선순위·담당자·확인 상태·다음 확인일 기록을 한 화면에서 다룹니다. 기록은 사용하는 브라우저에만 저장되고 JSON으로 내보내고 가져올 수 있습니다.</p>
+<pre>node scripts/board.mjs sample fixtures/my-sample.csv
+node scripts/board.mjs build fixtures/my-sample.csv my-board.html 2026-04-30 "(주)샘플웍스"</pre>
+<p>CSV 열: id, name, hq, team, level, tenure_years, rating, tardy_6m, absent_6m, overtime_avg_h, last_raise_pct, recommend_0_10, comp_perception_1_5, self_minus_final, fixed_term, leader. 빈 값은 결측으로 두고, 범위를 벗어나거나 id가 겹치면 빌드를 멈춥니다. 점수는 설명용 가중치로 만든 상대 순위이며 퇴사 확률이 아닙니다.</p>
+</section>
+
+<section id="ab">
+<h2>빈 등급 문장 A/B 결과</h2>
+<p>스킬에 “빈 등급도 전체 인원에 포함하고 미분류로 표시한다.” 한 줄을 넣은 B와 뺀 A를 비교했습니다. 사례마다 전체 인원, 미분류 인원, 고위험 비율을 채점해 사례·버전별 3회, 총 27개 항목 기준입니다.</p>
+<div class="table-wrap"><table>
+<caption>Claude Haiku 5.5 실측 (2026-12-12, 도구 비활성, 독립 호출)</caption>
+<thead><tr><th scope="col">사례</th><th scope="col">기준값</th><th scope="col" class="n">A (문장 없음)</th><th scope="col" class="n">B (문장 있음)</th></tr></thead>
+<tbody>
+<tr><th scope="row">T1 정상</th><td>4명 / 0명 / 50.0%</td><td class="n">3/9</td><td class="n">8/9</td></tr>
+<tr><th scope="row">T2 일부 누락</th><td>6명 / 2명 / 33.3%</td><td class="n">3/9</td><td class="n">9/9</td></tr>
+<tr><th scope="row">T3 전부 누락</th><td>3명 / 3명 / 0.0%</td><td class="n">0/9</td><td class="n">9/9</td></tr>
+<tr><th scope="row">합계</th><td></td><td class="n">6/27</td><td class="n">26/27</td></tr>
+</tbody></table></div>
+<p>B가 결측 사례에서 모두 맞았지만 T1에서 전체 인원을 한 번 잘못 셌습니다. 한 줄 추가가 정확성을 보장하지는 않으며, 같은 입력의 반복 검증이 필요합니다. 원자료: <a href="https://github.com/sysmetrix/hr-plugin/blob/main/examples/ab-model.csv">ab-model.csv</a>.</p>
+<p>별도로 스킬 문장 유무에 따라 고정 규칙으로 HTML을 만드는 로컬 회귀 검증(18회)이 있으며 모델 결과가 아닙니다: <a href="https://github.com/sysmetrix/hr-plugin/blob/main/examples/ab-local.csv">ab-local.csv</a>.</p>
+</section>
+
+<section id="hook">
+<h2>보고서 쓰기 훅 검증</h2>
+<p><code>monthly-report-final.md</code>에 쓰려는 합성 이벤트를 직접 입력해 두 모드를 비교했습니다.</p>
+<div class="table-wrap"><table>
+<caption>합성 Write 이벤트 3회씩</caption>
+<thead><tr><th scope="col">모드</th><th scope="col" class="n">결과</th></tr></thead>
+<tbody><tr><th scope="row">기록 모드</th><td class="n">허용 3/3</td></tr><tr><th scope="row">차단 모드</th><td class="n">거부 3/3</td></tr></tbody></table></div>
+<p>실제 공격 문장이나 우회 시도는 시험하지 않았습니다.</p>
+</section>
+
+<section id="limits">
+<h2>확인한 것과 확인하지 못한 것</h2>
+<div class="note">
+<p><strong>확인함</strong> 마켓플레이스 설치(0.2.0), 로컬 규칙 검증, 대시보드 렌더링, Claude Haiku A/B 18회, 훅 허용·거부.</p>
+<p><strong>첫 통합 실행의 문제</strong> 분석자가 파일 끝 줄바꿈을 한 명으로 잘못 세어 7명으로 보고했고, 검토자는 그 집계를 그대로 받아 4/4를 주었습니다. 이후 빈 등급을 <code>""</code>로 명시하고 별도 기준 집계와 대조하도록 고쳤습니다.</p>
+<p><strong>아직 확인하지 못함</strong> 수정본으로 세 역할을 모두 거치는 Claude Code 통합 재실행, 실제 인젝션 입력에 대한 훅 비교.</p>
+<p><strong>쓰면 안 되는 곳</strong> 이 점수 규칙은 검증된 예측 모델이 아닙니다. 실제 직원 평가나 인사 결정에 쓰지 마세요.</p>
+</div>
+</section>
+<footer><p><small>합성 자료 기반 교육용 예시입니다.</small></p></footer>
+</main>
+<script>
+document.getElementById('copy').addEventListener('click',async()=>{
+  const out=document.getElementById('copied');
+  try{await navigator.clipboard.writeText(document.getElementById('cmd').textContent);out.textContent='복사했습니다.'}
+  catch{out.textContent='복사하지 못했습니다. 직접 선택해 복사하세요.'}
+});
+</script>
+</body>
+</html>
