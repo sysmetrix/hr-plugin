@@ -27,3 +27,8 @@ Claude Code에서 `/hr-plugin:hr-risk`, `/hr-plugin:make-dashboard`, `/hr-plugin
 - 2주차 공개 핸드북: https://incredible-rifle-a41.notion.site/Week2-Claude-Code-HR-e39ac50d90a982f8884a01e981e3f644
 - 3주차 Discord 공지: https://discord.com/channels/1572767953987043430/1576256442460147922/1580160237346750464
 - 3주차 상세 교재(현재 계정 권한 없음): https://app.notion.com/p/6292333291264a5cb18df28a2fd4ddc1
+
+## 공개 페이지
+
+- 설치 안내와 검증 결과: https://sysmetrix.github.io/hr-plugin/
+- 대시보드 예시: https://sysmetrix.github.io/hr-plugin/dashboard.html
