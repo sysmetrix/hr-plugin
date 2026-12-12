@@ -1,0 +1,5 @@
+*.xlsx
+data/
+runs/
+__pycache__/
+.claude/settings.local.json

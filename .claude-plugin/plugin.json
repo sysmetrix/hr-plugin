@@ -1,1 +1,7 @@
-{"name":"hr-plugin","version":"0.3.0","description":"합성 HR 위험 집계, 대시보드, 독립 검토 월간 보고 실습"}
+{
+  "name": "hr-plugin",
+  "version": "0.2.0",
+  "description": "합성 HR 데이터로 퇴직 위험을 분석(hr-risk)하고 대시보드를 만들며(make_dashboard), 월간 보고(/monthly-report)와 서브에이전트 3개(hr-analyst, dashboard-builder, hr-reviewer)로 분석·화면·독립 검토를 나눠 진행한다.",
+  "author": { "name": "sysmetrix" },
+  "skills": ["./hr-risk", "./make_dashboard", "./monthly-report"]
+}

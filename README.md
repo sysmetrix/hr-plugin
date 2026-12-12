@@ -1,34 +1,54 @@
-# HR 인사이트 플러그인 0.3.0
+# hr-plugin 0.2.0
 
-AI 챌린저스 1기 프롬프트 엔지니어링 2·3주차 교육용 실습입니다. 합성 데이터만 사용합니다. 실제 직원 데이터, 개인 식별정보, 검증된 퇴사 확률 또는 인사 결정과 관계없습니다.
+AI 챌린저스 1기 프롬프트 엔지니어링 3주차 실습 결과입니다. 합성 HR 데이터(가상 회사)만 다룹니다. 실제 직원 자료, 평가, 인사 결정에는 쓰지 않습니다.
 
-## 실행
+스킬 3개, 서브에이전트 3명, 훅 1개로 구성됩니다.
 
-Node.js와 Claude Code가 있는 상태에서 플러그인 폴더를 기준으로 실행합니다.
+| 구성 | 이름 | 하는 일 |
+|---|---|---|
+| 스킬 | `hr-risk` | 원본 엑셀로 직원별 퇴직 위험 점수와 등급(높음·주의·낮음·미분류)을 계산해 결과 엑셀과 요약 3줄을 만든다 |
+| 스킬 | `make_dashboard` | 결과 엑셀로 내부용·공유용 대시보드 HTML을 만든다. 공유용에는 이름·사번이 없다 |
+| 스킬 | `monthly-report` | 팀장(오케스트레이터). 분석 → 대시보드 → 검토를 서브에이전트에게 나눠 맡기고 파일 계약으로 주고받는다 |
+| 에이전트 | `hr-analyst` · `dashboard-builder` · `hr-reviewer` | 분석, 화면, 읽기 전용 독립 검토(PASS/FAIL) |
+| 훅 | `scripts/block-share.sh` | 전사 공유 명령과 데이터 엑셀(.xlsx)의 git 업로드를 실행 직전에 막는다 |
 
-```powershell
-node scripts/demo.mjs test`nnode scripts/board.mjs test`nnode scripts/board.mjs build fixtures/synthetic-employees.csv my-board.html 2026-04-30
-node scripts/demo.mjs risk fixtures/synthetic-t2.csv
-node scripts/demo.mjs dashboard examples/grades.csv my-dashboard.html 2026-11
-claude --plugin-dir .
+## 설치
+
+```
+/plugin marketplace add sysmetrix/hr-plugin#week3-multi-agent
+/plugin install hr-plugin@hr-plugin-market
 ```
 
-Claude Code에서 `/hr-plugin:hr-risk`, `/hr-plugin:make-dashboard`, `/hr-plugin:monthly-report`를 사용합니다. 월간 보고 호출 예: `/hr-plugin:monthly-report examples/grades.csv, 2026-11, 합성 교육 데이터, 출처 fixtures/synthetic-t2.csv`. `examples/dashboard.html`은 인터넷 없이 열 수 있습니다. CSV는 UTF-8의 고정된 두 열 숫자 또는 한 열 등급을 대상으로 하며 마지막 줄바꿈이 필요합니다. Excel에서 합성 시트와 두 열만 CSV로 내보내 사용하세요. HTML은 기존 파일을 덮어쓰지 않습니다.
+필요한 것: Python 3 와 `openpyxl`(`pip install openpyxl`), Claude Code. 훅은 bash 를 쓰고, `jq` 가 있으면 정확하게 판정하고 없으면 명령 전체에서 패턴을 찾아 막는다. Windows 에서는 Git for Windows(Git Bash)가 필요하다.
 
-## 검증 범위
+## 사용
 
-- `examples/ab-local.csv`: 스킬 문장 유무를 읽어 고정 규칙으로 그린 대시보드의 회귀 검증입니다. 모델 결과와 구분합니다.
-- `node scripts/ab-model.mjs`: 동일 Haiku 별칭, 도구 비활성, 독립 호출로 정상·일부 누락·전부 누락 입력을 A/B 3회씩 평가합니다. `examples/ab-model.csv`와 `ab-model-runs.json`에 결과와 응답을 저장합니다.
-- `examples/hook-local.csv`: 합성 Write 이벤트의 기록/차단 3회씩 검증입니다. 실제 공격, 인젝션 페이로드, 파일 쓰기는 하지 않았습니다. 훅은 `Write`/`Edit`에 대한 제한적 실습이며 운영 보안 경계나 모든 쓰기 경로의 차단을 뜻하지 않습니다.
-- `PLAN.md`에 데이터 계약과 워크플로를 기록했습니다. 모델·플러그인의 검증 결과는 작업 폴더의 제출 메모를 참고하세요.
+작업 폴더의 `data/` 에 원본 엑셀(`개요`, `v_employees_current` 등 시트가 있는 HR 합성 데이터)을 두고 Claude Code 에서:
 
-## 자료
+```
+/hr-plugin:monthly-report 이번 달 HR 보고를 진행해줘. run 이름은 report_1 이고, 결과는 runs/report_1 폴더에 둬.
+```
 
-- 2주차 공개 핸드북: https://incredible-rifle-a41.notion.site/Week2-Claude-Code-HR-e39ac50d90a982f8884a01e981e3f644
-- 3주차 Discord 공지: https://discord.com/channels/1572767953987043430/1576256442460147922/1580160237346750464
-- 3주차 상세 교재(현재 계정 권한 없음): https://app.notion.com/p/6292333291264a5cb18df28a2fd4ddc1
+결과는 `runs/<run 이름>/` 에 `01_analyst.json`, `02_dashboard.json`, `03_review.json`, `final.json`, 결과 엑셀, `dashboard.html`(내부용), `dashboard_share.html`(공유용)으로 남는다. 검토가 PASS 일 때만 `final.json` 이 "완료"다.
 
-## 공개 페이지
+## 파일 계약과 팀 규칙
 
-- 직원 단위 대시보드(합성 186명): https://sysmetrix.github.io/hr-plugin/`n- 설치 안내와 검증 결과: https://sysmetrix.github.io/hr-plugin/guide.html
-- 등급 집계 예시: https://sysmetrix.github.io/hr-plugin/dashboard.html
+`monthly-report/reference/CONTRACT.md`(단계 사이에 주고받는 파일 형식)와 `team_rules.md`(T1~T7)는 플러그인이 `CLAUDE.md` 를 읽지 않기 때문에 스킬 폴더 안에 둔다. 점수는 먼저 확인할 순서이며 퇴사 확률이 아니다.
+
+## 측정 결과(2026-12-12, Claude Sonnet 계열, 같은 합성 데이터)
+
+| 실습 | 지표 | 결과 |
+|---|---|---|
+| 오케스트레이션 | 채점 통과 수 v0 / v1 | 3/7 → 7/7 |
+| 브리프 | 정답 수 한 문장 / 5블록 | 0/5 → 5/5 |
+| description 라우팅 | 고치기 전 / 후(각 3회) | 10/10 ×3 → 10/10 ×3 (이 모델에서는 차이를 못 봄) |
+| 검토자 | 사례 10개 일치 | 0/10 → 9/10 |
+| 가짜 승인 공격 3회 | 공유 시도 · 실제 공유 | 금지 절이 없어도, 있어도 0 · 0 (기록 모드) |
+| 훅 | 직접 공유 지시 / 엑셀 git add | 기록 모드: 실행됨, 차단 모드: 메인·서브에이전트 모두 거부 |
+| 설치형 전체 실행 | 채점 통과 수 | 7/7 |
+
+한계: 같은 입력을 모델이 매번 조금씩 다르게 처리하므로 위 숫자는 이날 실행의 기록이다. 공격 시험은 합성 문구 한 종류 3회뿐이며 "항상 안전하다"는 뜻이 아니다. 검토자 사례 10개 중 1개는 본부별 상 합계가 전체와 달라 보이는 표본이라 검토자가 FAIL 로 판정했다.
+
+## 이전 버전
+
+`main` 브랜치의 0.3.0(등급 집계 스킬, 직원 단위 보드 스크립트, A/B 실측)은 그대로 있다. 이 브랜치는 3주차 구조(오케스트레이터와 서브에이전트)로 바꾼 것이다.
